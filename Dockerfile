@@ -47,8 +47,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libportaudio2 libportaudiocpp0 \
     tesseract-ocr tesseract-ocr-eng \
     bind9-dnsutils iproute2 netcat-openbsd \
-    cargo rustc libolm-dev \
-    && rm -rf /var/lib/apt/lists/* && npm install -g pnpm
+    cargo rustc libolm-dev node-corepack \
+    && rm -rf /var/lib/apt/lists/*
 
 # 2. Allow passwordless sudo for the unprivileged hermes user (UID 10000)
 RUN echo 'hermes ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/hermes \
@@ -116,6 +116,10 @@ RUN GOBIN=/usr/local/bin go install github.com/JulienTant/blogwatcher-cli/cmd/bl
 # 9. Install Antigravity CLI and expose globally
 USER hermes
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
+RUN curl -fsSL https://get.pnpm.io | sh -
+ENV PNPM_HOME='/opt/data/.local/share/pnpm'
+ENV PATH="$PNPM_HOME/bin:$PATH"
+
 USER root
 RUN if [ -f /opt/data/.local/bin/agy ]; then \
         cp /opt/data/.local/bin/agy /usr/local/bin/agy && \
