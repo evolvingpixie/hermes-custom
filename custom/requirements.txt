@@ -11,6 +11,20 @@ portalocker>=3.2,<4.0
 
 # hermes-lcm-x (local ONNX embeddings for semantic/hybrid retrieval)
 fastembed>=0.8.0,<1.0
+# hermes-lcm-x optional backends: regex pattern engine (timeout-bounded
+# matching) and exact token counting; both have stdlib fallbacks but are
+# pre-baked so no runtime download/feature degradation occurs
+regex>=2024.1,<2027
+tiktoken>=0.9,<1
+
+# hermes-mobile-app-connector (declared dependency; Hermes core already
+# pins cryptography==50.0.2, listed explicitly per plugin manifest)
+cryptography>=50,<51
+
+# conduit_push Watch voice (GPT-Live WebRTC runtime; the plugin uses
+# Hermes' Python directly when aiortc+av are importable, avoiding a
+# runtime uv environment build. <2 keeps the core's av==18.1.1 pin intact)
+aiortc>=1.15,<2
 
 # General plugin YAML support
 pyyaml>=6.0.1
@@ -27,6 +41,36 @@ paho-mqtt>=2.1.0
 # Audio / TTS / STT tools
 edge-tts>=7.0.0
 sounddevice>=0.5.0
+# discord-platform voice: audio duration probing (mutagen); the ffprobe
+# fallback needs an ffmpeg binary this image does not ship
+mutagen>=1.47,<2
+
+# --- Vector search (cashew and friends; may be enabled later) ---
+sqlite-vec>=0.1.6,<1
+# torch/transformers/sentence-transformers left OFF on purpose: no GPU and
+# nothing uses them yet; default torch wheels drag the full nvidia-cu13 stack
+# (~3 GB). Re-add with the CPU index if ever needed:
+#   --extra-index-url https://download.pytorch.org/whl/cpu
+#   torch>=2.5,<3
+#   transformers>=4.40,<6
+#   sentence-transformers>=3.0,<6
+
+# --- SMS ---
+# twilio REST helper (sms-platform today uses plain urllib; pre-baked for
+# twilio-based plugins)
+twilio>=9.0,<10
+
+# --- Presidio PII detection & anonymization ---
+presidio-analyzer>=2.2,<3
+presidio-anonymizer>=2.2,<3
+presidio-image-redactor>=0.0.62,<1
+# spaCy bound matches the en_core_web_lg model's own requirement
+# (spacy>=3.8,<3.9); presidio-analyzer pulls spaCy anyway
+spacy>=3.8,<3.9
+# spaCy English model — NOT on PyPI; installed from the GitHub release
+# wheel (this is what `python -m spacy download en_core_web_lg` fetches).
+# ~400 MB wheel / 382 MB model.
+en-core-web-lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl#sha256=293e9547a655b25499198ab15a525b05b9407a75f10255e405e8c3854329ab63
 
 
 # --- Office & Document Processing ---

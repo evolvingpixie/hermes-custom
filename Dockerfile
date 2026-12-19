@@ -30,6 +30,7 @@ USER root
 # - libopus0 / libopus-dev: Discord voice channel playback
 # - libportaudio2: Python sounddevice / audio tools
 # - tesseract-ocr / tesseract-ocr-eng: OCR backend for ocrmypdf
+# - libgl1: runtime for opencv-python (pulled by presidio-image-redactor)
 # - file: MIME & ELF inspection
 # - bind9-dnsutils / iproute2 / netcat-openbsd: Network diagnostics in cluster environments
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,8 +47,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libopus0 libopus-dev \
     libportaudio2 libportaudiocpp0 \
     tesseract-ocr tesseract-ocr-eng \
+    libgl1 \
     bind9-dnsutils iproute2 netcat-openbsd \
     cargo rustc libolm-dev node-corepack \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Allow passwordless sudo for the unprivileged hermes user (UID 10000)
