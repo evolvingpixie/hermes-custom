@@ -83,13 +83,27 @@ RUN if [ -f /opt/hermes/custom/scripts/custom-init.sh ]; then \
         chmod +x /etc/cont-init.d/016-custom-setup; \
     fi
 
-# 6. Install additional Python dependencies into Hermes's virtual environment
+# 6. Install pinned Rust toolchain via rustup.
+# Debian 13 apt ships rustc 1.85.1; hermes-weather-plugin git deps
+# (rusbie et al.) need rustc >= 1.88. rustup proxies in
+# /usr/local/cargo/bin take PATH precedence over apt cargo/rustc.
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH="/usr/local/cargo/bin:${PATH}"
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --profile minimal --default-toolchain 1.91.0 --no-modify-path && \
+    rustc --version && cargo --version
+
+# 7. Install additional Python dependencies into Hermes's virtual environment
+# metrust 0.5.0 sdist pins pyo3 0.23.5 (max supported Python 3.13).
+# Build pyo3 extensions with the stable ABI forward-compatible on Python 3.14.
+ENV PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
 RUN if [ -f /opt/hermes/custom/requirements.txt ] && grep -vqE '^(#|$)' /opt/hermes/custom/requirements.txt; then \
         uv pip install --python /opt/hermes/.venv -r /opt/hermes/custom/requirements.txt && \
         chmod -R a+rX /opt/hermes/.venv; \
     fi
 
-# 7. Install custom CLI utilities from custom/bin onto the global PATH
+# 8. Install custom CLI utilities from custom/bin onto the global PATH
 # - gale-news: Gale Cengage newspaper search/list/download CLI (Python 3, requests + bs4)
 RUN if [ -d /opt/hermes/custom/bin ]; then \
         for f in /opt/hermes/custom/bin/*; do \
@@ -104,7 +118,7 @@ RUN if [ -d /opt/hermes/custom/bin ]; then \
 # Environment configuration
 ENV HERMES_CUSTOM_DIR=/opt/hermes/custom
 
-# 8. Install Tirith terminal security guardrail CLI (multi-arch for amd64 / arm64)
+# 9. Install Tirith terminal security guardrail CLI (multi-arch for amd64 / arm64)
 ARG TIRITH_VERSION=0.4.2
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
@@ -118,10 +132,10 @@ RUN set -eu; \
     rm -f /tmp/tirith.tar.gz; \
     /usr/local/bin/tirith --version
 
-# 9. Install Go CLI utilities (blogwatcher-cli) into /usr/local/bin
+# 10. Install Go CLI utilities (blogwatcher-cli) into /usr/local/bin
 RUN GOBIN=/usr/local/bin go install github.com/JulienTant/blogwatcher-cli/cmd/blogwatcher-cli@latest
 
-# 10. Install Antigravity CLI and expose globally
+# 11. Install Antigravity CLI and expose globally
 USER hermes
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
 RUN curl -fsSL https://get.pnpm.io | sh -
@@ -134,7 +148,7 @@ RUN if [ -f /opt/data/.local/bin/agy ]; then \
         chmod 755 /usr/local/bin/agy; \
     fi
 
-# 11. Install Bitwarden CLI (multi-arch for amd64 / arm64)
+# 12. Install Bitwarden CLI (multi-arch for amd64 / arm64)
 ARG BITWARDEN_CLI_VERSION=2026.10.1
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
