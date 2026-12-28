@@ -1,6 +1,6 @@
 # Custom Hermes Agent Multi-Arch Build
 
-[![Track Upstream Releases](https://github.com/NousResearch/hermes-agent/actions/workflows/docker.yml/badge.svg)](https://github.com/NousResearch/hermes-agent)
+[![Track Upstream Releases](https://github.com/evolvingpixie/hermes-custom/actions/workflows/track-upstream.yml/badge.svg)](https://github.com/evolvingpixie/hermes-custom/actions/workflows/track-upstream.yml)
 
 This repository contains the container definition and automated CI/CD pipelines to build, customize, and publish a modified multi-architecture container image for [Nous Research's Hermes Agent](https://github.com/NousResearch/hermes-agent).
 
@@ -82,12 +82,6 @@ Your images will be published to:
 ```text
 ghcr.io/<your-github-username>/hermes-custom:<tag>
 ```
-
-### Docker Hub (Optional)
-If you want to push to Docker Hub in addition to GHCR, add the following secrets in your GitHub repository settings (`Settings` -> `Secrets and variables` -> `Actions`):
-- `DOCKERHUB_USERNAME`: Your Docker Hub username.
-- `DOCKERHUB_TOKEN`: Your Docker Hub access token.
-- `DOCKERHUB_REPO`: (Optional) Custom repo name on Docker Hub, e.g. `youruser/hermes-custom`.
 
 ---
 

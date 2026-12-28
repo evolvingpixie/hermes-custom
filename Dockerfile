@@ -31,6 +31,10 @@ USER root
 # - libportaudio2: Python sounddevice / audio tools
 # - tesseract-ocr / tesseract-ocr-eng: OCR backend for ocrmypdf
 # - libgl1: runtime for opencv-python (pulled by presidio-image-redactor)
+# - cargo / rustc / libstd-rust-dev / rustfmt / rust-analyzer:
+#   Rust toolchain for maturin builds (hermes-weather-plugin git deps).
+#   Debian 13 apt has no clippy package. rust-src intentionally omitted:
+#   no plugin build uses it (only nightly -Zbuild-std or IDE navigation).
 # - file: MIME & ELF inspection
 # - bind9-dnsutils / iproute2 / netcat-openbsd: Network diagnostics in cluster environments
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -49,8 +53,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr tesseract-ocr-eng \
     libgl1 \
     bind9-dnsutils iproute2 netcat-openbsd \
-    cargo rustc libolm-dev node-corepack \
-    ffmpeg \
+    cargo rustc libstd-rust-dev rustfmt rust-analyzer libolm-dev node-corepack \
+    ffmpeg python3-cfgrib \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Allow passwordless sudo for the unprivileged hermes user (UID 10000)
@@ -85,7 +89,7 @@ RUN if [ -f /opt/hermes/custom/requirements.txt ] && grep -vqE '^(#|$)' /opt/her
         chmod -R a+rX /opt/hermes/.venv; \
     fi
 
-# 6b. Install custom CLI utilities from custom/bin onto the global PATH
+# 7. Install custom CLI utilities from custom/bin onto the global PATH
 # - gale-news: Gale Cengage newspaper search/list/download CLI (Python 3, requests + bs4)
 RUN if [ -d /opt/hermes/custom/bin ]; then \
         for f in /opt/hermes/custom/bin/*; do \
@@ -93,13 +97,14 @@ RUN if [ -d /opt/hermes/custom/bin ]; then \
             ln -sf "$f" "/usr/local/bin/$(basename "$f")"; \
         done; \
     fi && \
-    command -v gale-news >/dev/null && \
-    gale-news --help >/dev/null
+    if command -v gale-news >/dev/null 2>&1; then \
+        gale-news --help >/dev/null; \
+    fi
 
 # Environment configuration
 ENV HERMES_CUSTOM_DIR=/opt/hermes/custom
 
-# 7. Install Tirith terminal security guardrail CLI (multi-arch for amd64 / arm64)
+# 8. Install Tirith terminal security guardrail CLI (multi-arch for amd64 / arm64)
 ARG TIRITH_VERSION=0.4.2
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
@@ -113,10 +118,10 @@ RUN set -eu; \
     rm -f /tmp/tirith.tar.gz; \
     /usr/local/bin/tirith --version
 
-# 8. Install Go CLI utilities (blogwatcher-cli) into /usr/local/bin
+# 9. Install Go CLI utilities (blogwatcher-cli) into /usr/local/bin
 RUN GOBIN=/usr/local/bin go install github.com/JulienTant/blogwatcher-cli/cmd/blogwatcher-cli@latest
 
-# 9. Install Antigravity CLI and expose globally
+# 10. Install Antigravity CLI and expose globally
 USER hermes
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
 RUN curl -fsSL https://get.pnpm.io | sh -
@@ -129,7 +134,7 @@ RUN if [ -f /opt/data/.local/bin/agy ]; then \
         chmod 755 /usr/local/bin/agy; \
     fi
 
-# 10. Install Bitwarden CLI (multi-arch for amd64 / arm64)
+# 11. Install Bitwarden CLI (multi-arch for amd64 / arm64)
 ARG BITWARDEN_CLI_VERSION=2026.10.1
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
