@@ -12,12 +12,15 @@ services:
     tty: true
     environment:
       - HERMES_UID=1000
+      # Keep Hermes home on the persistent ./data volume so state,
+      # plugins, and skills survive container recreation.
+      - HERMES_HOME=/opt/data/.hermes
       - PYTHONUNBUFFERED=1
     volumes:
       # Persistent agent skills, profiles, and state
       - ./data:/opt/data
       # Mount custom plugins/skills directly for fast local iterative development
-      - ./custom/plugins:/opt/data/plugins:ro
-      - ./custom/skills:/opt/data/skills:ro
+      - ./custom/plugins:/opt/data/.hermes/plugins:ro
+      - ./custom/skills:/opt/data/.hermes/skills:ro
     ports:
       - "8080:8080"

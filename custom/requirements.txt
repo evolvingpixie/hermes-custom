@@ -8,6 +8,7 @@ pip>=26.2.0
 # qdrant-memory
 qdrant-client>=1.15,<2.0
 portalocker>=3.2,<4.0
+httpx>=0.28,<1
 
 # hermes-lcm-x (local ONNX embeddings for semantic/hybrid retrieval)
 fastembed>=0.8.0,<1.0
@@ -41,8 +42,8 @@ paho-mqtt>=2.1.0
 # Audio / TTS / STT tools
 edge-tts>=7.0.0
 sounddevice>=0.5.0
-# discord-platform voice: audio duration probing (mutagen); the ffprobe
-# fallback needs an ffmpeg binary this image does not ship
+# discord-platform voice: audio duration probing (mutagen). Primary path;
+# ffprobe fallback also available (ffmpeg is installed)
 mutagen>=1.47,<2
 
 # --- Vector search (cashew and friends; may be enabled later) ---
@@ -55,13 +56,28 @@ sqlite-vec>=0.1.6,<1
 #   transformers>=4.40,<6
 #   sentence-transformers>=3.0,<6
 
+# --- hermes-weather-plugin (FahrenheitResearch Rust-backed NWP stack) ---
+# requests/numpy already covered above.
+# metrust: PyPI, but no cp314 wheel -> source build at image build time
+# (cargo/rustc already installed). wrf-rust: cp314 manylinux wheels on PyPI.
+metrust>=0.5,<1
+wrf-rust>=0.2.51,<0.3
+# Git-only packages (not on PyPI), pinned to commit SHAs for reproducible
+# builds. cfrust/rusbie/rustweather/rustplots compile Rust extensions at
+# image build time via maturin. rustplots is a transitive dep of rustweather
+# (also git-only).
+cfrust @ git+https://github.com/FahrenheitResearch/cfrust.git@d326eca4615df9cb3b081181e5e56a9026bb7c3f
+rusbie @ git+https://github.com/FahrenheitResearch/rusbie.git@bd13520b906993d58b1b29d27aaa8aae877a9338
+rustweather @ git+https://github.com/FahrenheitResearch/rustweather.git@2da56999b732dce35c4976fd4ca72fecb7ca9287
+rustplots @ git+https://github.com/FahrenheitResearch/rustplots.git@e1ea1d03b96fa9986b6b040e80949b742ce289d6
+
 # --- SMS ---
 # twilio REST helper (sms-platform today uses plain urllib; pre-baked for
 # twilio-based plugins)
 twilio>=9.0,<10
 
 # --- Presidio PII detection & anonymization ---
-presidio-analyzer>=2.2,<3
+presidio-analyzer[langextract]>=2.2.364,<2.3
 presidio-anonymizer>=2.2,<3
 presidio-image-redactor>=0.0.62,<1
 # spaCy bound matches the en_core_web_lg model's own requirement
